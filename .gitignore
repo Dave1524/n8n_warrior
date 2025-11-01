@@ -1,0 +1,11 @@
+﻿# n8n
+n8n_data/
+*.db
+
+# Secrets
+.env*
+credentials.md
+
+# OS
+.DS_Store
+Thumbs.db

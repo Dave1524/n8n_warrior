@@ -1,0 +1,35 @@
+﻿{
+  \"name\": \"1 - Hello Manual Trigger\",
+  \"nodes\": [
+    {
+      \"parameters\": {},
+      \"name\": \"When clicking 'Execute Workflow'\",
+      \"type\": \"n8n-nodes-base.manualTrigger\",
+      \"typeVersion\": 1,
+      \"position\": [240, 300]
+    },
+    {
+      \"parameters\": {
+        \"values\": {
+          \"string\": [
+            {
+              \"name\": \"message\",
+              \"value\": \"Hello from n8n!\"
+            }
+          ]
+        }
+      },
+      \"name\": \"Edit Fields\",
+      \"type\": \"n8n-nodes-base.set\",
+      \"typeVersion\": 1,
+      \"position\": [460, 300]
+    }
+  ],
+  \"connections\": {
+    \"When clicking 'Execute Workflow'\": {
+      \"main\": [[{ \"node\": \"Edit Fields\", \"type\": \"main\", \"index\": 0 }]]
+    }
+  },
+  \"active\": false,
+  \"tags\": []
+}
