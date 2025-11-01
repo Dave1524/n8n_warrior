@@ -1,0 +1,86 @@
+{
+  "name": "2 - Validation Agent: URL Import + Sample Idea Validate",
+  "nodes": [
+    {
+      "parameters": {
+        "cronExpression": "0 * * * *"
+      },
+      "name": "Every Hour",
+      "type": "n8n-nodes-base.cron",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "idea_title",
+              "value": "Docker basics for beginners"
+            }
+          ]
+        }
+      },
+      "name": "Set Sample Idea",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "url": "=https://www.reddit.com/search.json?q={{ $('Set Sample Idea').item.json.idea_title }}&sort=hot&limit=5",
+        "method": "GET"
+      },
+      "name": "Validate on Reddit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "url": "=https://www.googleapis.com/customsearch/v1?key={{ $env.GOOGLE_API_KEY || '' }}&cx={{ $env.GOOGLE_CSE_ID || '' }}&q={{ $('Set Sample Idea').item.json.idea_title }} site:reddit.com",
+        "method": "GET"
+      },
+      "name": "Validate on Google (Optional)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 2,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "validation_summary",
+              "value": "=Sample Idea: '{{ $('Set Sample Idea').item.json.idea_title }}'\\nReddit Threads: {{ $('Validate on Reddit').item.json.data.children | length }} (Top: {{ $('Validate on Reddit').item.json.data.children[0].data.title }})\\nGoogle Hits: {{ $('Validate on Google (Optional)').item.json.searchInformation ? $('Validate on Google (Optional)').item.json.searchInformation.totalResults : 'N/A' }}\\nTrend: {{ $('Validate on Reddit').item.json.data.children | length > 2 ? 'HOT! Post on X' : 'Emerging' }} #CodingKickstarter"
+            }
+          ]
+        }
+      },
+      "name": "Summarize Validation",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 1,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "fileName": "=validation-{{ $now.format('YYYY-MM-DD-HH') }}.md",
+        "dataPropertyName": "validation_summary"
+      },
+      "name": "Log to File",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [1340, 300]
+    }
+  ],
+  "connections": {
+    "Every Hour": { "main": [[{ "node": "Set Sample Idea", "type": "main", "index": 0 }]] },
+    "Set Sample Idea": { "main": [[{ "node": "Validate on Reddit", "type": "main", "index": 0 }, { "node": "Validate on Google (Optional)", "type": "main", "index": 0 }]] },
+    "Validate on Reddit": { "main": [[{ "node": "Summarize Validation", "type": "main", "index": 0 }]] },
+    "Validate on Google (Optional)": { "main": [[{ "node": "Summarize Validation", "type": "main", "index": 0 }]] },
+    "Summarize Validation": { "main": [[{ "node": "Log to File", "type": "main", "index": 0 }]] }
+  },
+  "active": true,
+  "settings": { "executionOrder": "v1" },
+  "tags": []
+}
